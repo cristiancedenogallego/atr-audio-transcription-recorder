@@ -1,0 +1,5 @@
+.build/
+ATR.app/
+*.caf
+*.wav
+.DS_Store
