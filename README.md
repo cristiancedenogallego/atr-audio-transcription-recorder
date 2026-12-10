@@ -1,101 +1,100 @@
 # ATR — Audio Transcription Recorder
 
-App de barra de menú para macOS que detecta llamadas (Zoom, Teams, Slack,
-FaceTime, Google Meet en el navegador), pregunta si quieres grabarlas, y
-genera una transcripción en texto plano 100% local (sin enviar nada a
-internet) usando [whisper.cpp](https://github.com/ggml-org/whisper.cpp).
+A macOS menu bar app that detects calls (Zoom, Teams, Slack, FaceTime,
+Google Meet in the browser), asks whether you want to record them, and
+generates a plain-text transcript fully locally (nothing is sent over the
+internet) using [whisper.cpp](https://github.com/ggml-org/whisper.cpp).
 
-## Cómo funciona
+## How it works
 
-1. Vive en la barra de menú (ícono de micrófono), sin ventana ni ícono en el Dock.
-2. Detecta cuando abres/activas Zoom, Teams, Slack o FaceTime, o cuando tienes
-   una pestaña de `meet.google.com` activa en Chrome o Safari.
-3. Te muestra un popup: "¿Grabar esta llamada?".
-4. Si aceptas, graba tu micrófono y (si está habilitado) el audio del sistema
-   (la voz de la otra persona) con ScreenCaptureKit.
-5. Al terminar la llamada (o al pulsar "Detener y transcribir" en el menú),
-   mezcla ambas pistas, las pasa por Whisper localmente, y guarda un `.txt`
-   en la carpeta que configures (`YYYY-MM-DD_HH-mm_NombreApp.txt`).
+1. Lives in the menu bar (microphone icon), with no window and no Dock icon.
+2. Detects when you open/activate Zoom, Teams, Slack or FaceTime, or when you
+   have an active `meet.google.com` tab in Chrome or Safari.
+3. Shows a popup: "Record this call?".
+4. If you accept, it records your microphone and (if enabled) the system
+   audio (the other person's voice) via ScreenCaptureKit.
+5. When the call ends (or you click "Stop and transcribe" in the menu), it
+   mixes both tracks, runs them through Whisper locally, and saves a `.txt`
+   file in the folder you configured (`YYYY-MM-DD_HH-mm_AppName.txt`).
 
-Todo el procesamiento (grabación, mezcla, transcripción) ocurre en tu Mac.
-Nada se sube a internet.
+All processing (recording, mixing, transcription) happens on your Mac.
+Nothing is uploaded anywhere.
 
-## Requisitos
+## Requirements
 
-- macOS 13 o superior.
-- [Homebrew](https://brew.sh) con `whisper-cpp` instalado:
+- macOS 13 or later.
+- [Homebrew](https://brew.sh) with `whisper-cpp` installed:
   ```bash
   brew install whisper-cpp
   ```
-- Un modelo de Whisper descargado:
+- A downloaded Whisper model:
   ```bash
   mkdir -p ~/Library/Application\ Support/ATR/models
   curl -L -o ~/Library/Application\ Support/ATR/models/ggml-base.bin \
     https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.bin
   ```
-  Modelos más grandes (`ggml-small.bin`, `ggml-medium.bin`) son más precisos
-  pero más lentos; cambia la ruta en Ajustes si usas otro.
+  Larger models (`ggml-small.bin`, `ggml-medium.bin`) are more accurate but
+  slower; change the path in Settings if you use a different one.
 
-## Compilar y ejecutar
+## Build and run
 
 ```bash
-./build_app.sh   # compila y empaqueta ATR.app
+./build_app.sh   # builds and packages ATR.app
 open ATR.app
 ```
 
-## Permisos de macOS (se piden la primera vez)
+## macOS permissions (requested the first time)
 
-- **Micrófono**: para grabar tu voz.
-- **Grabación de pantalla y audio del sistema** (Ajustes del Sistema →
-  Privacidad y Seguridad → Grabación de pantalla): para capturar el audio de
-  la otra persona en la llamada. Si no lo concedes, la app sigue grabando
-  solo tu micrófono.
-- **Automatización / Eventos de Apple**: para poder preguntarle a Chrome o
-  Safari si tienes una pestaña de Google Meet abierta.
-- **Notificaciones**: para avisarte cuando una transcripción está lista.
+- **Microphone**: to record your voice.
+- **Screen & System Audio Recording** (System Settings → Privacy & Security
+  → Screen Recording): to capture the other person's audio during the call.
+  If you don't grant it, the app still records your microphone only.
+- **Automation / Apple Events**: so it can ask Chrome or Safari whether you
+  have a Google Meet tab open.
+- **Notifications**: to let you know when a transcript is ready.
 
-Si cambias el permiso de Grabación de pantalla y la captura de audio del
-sistema deja de funcionar, cierra la app por completo y vuelve a abrirla
-(a veces macOS necesita un relanzamiento para aplicar el cambio).
+If you change the Screen Recording permission and system-audio capture
+stops working, fully quit the app and reopen it (macOS sometimes needs a
+relaunch to apply the change).
 
-## Abrir al iniciar sesión
+## Launch at login
 
-Ya añadido como Elemento de Inicio de Sesión. Para gestionarlo manualmente:
-Ajustes del Sistema → General → Elementos de Inicio de Sesión → busca `ATR`.
+Already added as a Login Item. To manage it manually: System Settings →
+General → Login Items → look for `ATR`.
 
-## Ajustes dentro de la app
+## In-app settings
 
-Desde el menú de la barra de estado → "Ajustes…":
-- Carpeta donde se guardan las transcripciones.
-- Idioma de transcripción (automático, español, inglés).
-- Activar/desactivar captura de audio del sistema.
-- Qué apps vigilar para detectar llamadas.
+From the status bar menu → "Settings…":
+- Folder where transcripts are saved.
+- Transcription language (auto, Spanish, English).
+- Enable/disable system audio capture.
+- Which apps to watch for call detection.
 
-## Limitaciones conocidas
+## Known limitations
 
-- La detección de Google Meet depende de poder preguntar por AppleScript la
-  URL de la pestaña activa en Chrome/Safari; si usas otro navegador no se
-  detecta (puedes grabar manualmente con "Grabar ahora" en el menú).
-- No hay diarización (no distingue quién dijo qué), solo transcribe el audio
-  mezclado.
-- whisper-cli corre con el modelo `base`: buen balance precisión/velocidad.
-  Para más precisión, descarga `ggml-small.bin` o `ggml-medium.bin` y
-  actualiza la ruta en Ajustes.
-- Es una app sin firma de Apple Developer (firmada ad-hoc localmente), así
-  que solo corre en el Mac donde la compilas; no está pensada para
-  distribuirse como binario a otras personas.
+- Google Meet detection relies on being able to ask, via AppleScript, for
+  the active tab URL in Chrome/Safari; if you use another browser it won't
+  be detected (you can still record manually with "Record now" in the menu).
+- No diarization (it doesn't tell who said what), it only transcribes the
+  mixed audio.
+- whisper-cli runs with the `base` model: a good accuracy/speed balance.
+  For higher accuracy, download `ggml-small.bin` or `ggml-medium.bin` and
+  update the path in Settings.
+- This is an app without an Apple Developer signature (signed ad-hoc
+  locally), so it only runs on the Mac where you build it; it isn't meant
+  to be distributed as a binary to other people.
 
-## Modos de diagnóstico
+## Diagnostic modes
 
 ```bash
-./ATR.app/Contents/MacOS/ATR --test-record   # graba 3s de mic y transcribe
-./ATR.app/Contents/MacOS/ATR --test-system    # prueba mic + audio del sistema
+./ATR.app/Contents/MacOS/ATR --test-record   # records 3s from the mic and transcribes it
+./ATR.app/Contents/MacOS/ATR --test-system    # tests mic + system audio capture
 ```
 
-## Estructura del proyecto
+## Project structure
 
 ```
-Sources/ATR/            # código fuente Swift
-Package.swift           # definición del paquete Swift
-build_app.sh            # compila y empaqueta ATR.app
+Sources/ATR/            # Swift source code
+Package.swift           # Swift package definition
+build_app.sh            # builds and packages ATR.app
 ```
